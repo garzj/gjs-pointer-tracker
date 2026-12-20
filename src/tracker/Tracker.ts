@@ -3,8 +3,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-// @ts-ignore
-import { getPointerWatcher } from 'resource:///org/gnome/shell/ui/pointerWatcher.js';
+import { getPointerWatcher } from '../gjs/pointerWatcher.js';
 import { makeWidget } from '../gjs/widget.js';
 import { TrackerShape } from '../prefs/schema/TrackerShape.js';
 import { SettingsSubscriber } from '../prefs/SettingsSubscriber.js';
@@ -17,7 +16,7 @@ export class Tracker {
   private isActive = false;
 
   private MIN_WATCHER_INTERVAL = 10;
-  private pointerListener: Record<any, any> | null = null;
+  private pointerListener: { remove(): void } | null = null;
 
   private widget = makeWidget();
   private shape: Shape | null = null;
