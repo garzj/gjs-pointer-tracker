@@ -7,7 +7,7 @@ import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensio
 
 export const KeybindingRow = GObject.registerClass(
   class KeybindingRow extends Adw.ActionRow {
-    label: Gtk.ShortcutLabel;
+    label: Adw.ShortcutLabel;
     box: Gtk.Box;
 
     resetButton: Gtk.Button;
@@ -25,7 +25,7 @@ export const KeybindingRow = GObject.registerClass(
         activatable: true,
       });
 
-      this.label = new Gtk.ShortcutLabel({
+      this.label = new Adw.ShortcutLabel({
         disabled_text: _('New shortcut…'),
         valign: Gtk.Align.CENTER,
         hexpand: false,
@@ -88,7 +88,7 @@ export const KeybindingRow = GObject.registerClass(
     }
 
     registerKey(
-      _widget: Gtk.Widget,
+      _controller: Gtk.EventControllerKey,
       keyval: number,
       keycode: number,
       state: Gdk.ModifierType,
@@ -172,7 +172,7 @@ export const KeybindingRow = GObject.registerClass(
             Gdk.KEY_Hangul_Kiyeog,
             Gdk.KEY_Hangul_J_YeorinHieuh,
           ) ||
-          (keyval === Gdk.KEY_space && mask === 0) ||
+          keyval === Gdk.KEY_space ||
           this.keyvalIsForbidden(keyval)
         ) {
           return false;

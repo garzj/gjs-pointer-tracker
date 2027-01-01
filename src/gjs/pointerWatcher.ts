@@ -55,13 +55,13 @@ export class PointerWatcher {
     // position-invalidated is available in GNOME Shell 51. Connecting by
     // signal name inside try/catch keeps this module compatible with 46–50.
     try {
-      this.cursorTracker = global.backend?.get_cursor_tracker
+      const tracker = global.backend?.get_cursor_tracker
         ? global.backend.get_cursor_tracker()
         : (Meta.CursorTracker as any).get_for_display(global.display);
+      this.cursorTracker = tracker;
 
-      this.positionInvalidatedId = this.cursorTracker.connect(
-        'position-invalidated',
-        () => this.updatePointer(),
+      this.positionInvalidatedId = tracker.connect('position-invalidated', () =>
+        this.updatePointer(),
       );
       return;
     } catch {
@@ -70,15 +70,14 @@ export class PointerWatcher {
     }
 
     const interval = Math.min(...this.watches.map((watch) => watch.interval));
-    this.timeoutId = GLib.timeout_add(
-      GLib.PRIORITY_DEFAULT,
-      interval,
-      () => {
-        this.updatePointer();
-        return GLib.SOURCE_CONTINUE;
-      },
+    this.timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, interval, () => {
+      this.updatePointer();
+      return GLib.SOURCE_CONTINUE;
+    });
+    GLib.Source.set_name_by_id(
+      this.timeoutId,
+      '[pointer-tracker] pointer watcher',
     );
-    GLib.Source.set_name_by_id(this.timeoutId, '[pointer-tracker] pointer watcher');
   }
 
   private removeSource() {
@@ -113,7 +112,7 @@ export class PointerWatcher {
 
     // A callback may remove its own watch, so only advance if the same watch
     // remains at this position in the list.
-    for (let i = 0; i < this.watches.length; ) {
+    for (let i = 0; i < this.watches.length;) {
       const watch = this.watches[i];
       watch.callback(x, y);
       if (watch === this.watches[i]) i++;

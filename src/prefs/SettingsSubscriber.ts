@@ -5,10 +5,7 @@ export class SettingsSubscriber {
 
   constructor(public settings: Gio.Settings) {}
 
-  connect: Gio.Settings['connect'] = (
-    signal: string,
-    callback: (...args: unknown[]) => void,
-  ): number => {
+  connect: Gio.Settings['connect'] = (signal, callback): number => {
     const connectionId = this.settings.connect(signal, callback);
     this.connections.push(connectionId);
     return connectionId;
